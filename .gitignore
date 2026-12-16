@@ -1,0 +1,13 @@
+# Produits de build
+.build/
+*.app/
+*.app.zip
+
+# Fichiers de travail personnels (non publiés)
+CLAUDE.md
+00-PLAN.md
+lessons.md
+apercu-nettoyage.png
+
+# macOS
+.DS_Store
