@@ -12,7 +12,7 @@
   <img src="docs/demo-eclat.gif" width="800" alt="Démonstration d'Éclat">
 </p>
 
-<p align="center"><a href="docs/demo-eclat.mp4">Vidéo de présentation (22 s, MP4)</a></p>
+<p align="center"><a href="docs/demo-eclat.mp4">Vidéo de présentation (22 s, MP4)</a> · <a href="README.en.md">English version</a></p>
 
 *English summary: Éclat is a free, open-source macOS cleaner, disk analyzer and security checker written in SwiftUI, with an assistant powered by Apple's on-device model. The interface is in French. MIT licence.*
 
