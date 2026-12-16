@@ -236,7 +236,7 @@ struct MonitorView: View {
                 VStack(spacing: 14) {
                     HStack(spacing: 14) {
                         gauge("Processeur", stats.cpu, "\(Int(stats.cpu * 100)) %")
-                        gauge("Mémoire", stats.memRatio, "\(FS.fmt(stats.memUsed)) sur \(FS.fmt(stats.memTotal))")
+                        gauge("Mémoire", stats.memRatio, "\(FS.fmtMem(stats.memUsed)) sur \(FS.fmtMem(stats.memTotal))")
                         gauge("Disque", stats.diskUsedRatio, "\(FS.fmt(stats.diskFree)) libres")
                     }
                     if let b = stats.battery {
@@ -258,7 +258,7 @@ struct MonitorView: View {
                                     Text(p.name).lineLimit(1)
                                     Spacer()
                                     Text(String(format: "%.1f %%", p.cpu)).monospacedDigit().frame(width: 70, alignment: .trailing)
-                                    Text(FS.fmt(p.mem)).monospacedDigit().foregroundStyle(.secondary).frame(width: 90, alignment: .trailing)
+                                    Text(FS.fmtMem(p.mem)).monospacedDigit().foregroundStyle(.secondary).frame(width: 90, alignment: .trailing)
                                     Button("Quitter") { NSRunningApplication(processIdentifier: p.id)?.terminate() }
                                         .disabled(NSRunningApplication(processIdentifier: p.id)?.activationPolicy != .regular)
                                 }

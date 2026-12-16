@@ -71,6 +71,12 @@ final class EclatTests: XCTestCase {
         XCTAssertEqual(found.map { $0.url.lastPathComponent }, ["node_modules"])
     }
 
+    func testMemoireEnUnitesBinaires() {
+        let huitGo: Int64 = 8 * 1024 * 1024 * 1024
+        XCTAssertTrue(FS.fmtMem(huitGo).hasPrefix("8"), FS.fmtMem(huitGo))
+        XCTAssertFalse(FS.fmtMem(huitGo).contains("8,59"))
+    }
+
     func testScoreDeSecurite() {
         let ok = SecCheck(id: "a", title: "", status: .ok, detail: "", advice: "", weight: 10)
         let bad = SecCheck(id: "b", title: "", status: .bad, detail: "", advice: "", weight: 10)
