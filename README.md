@@ -1,73 +1,73 @@
 <p align="center">
-  <img src="docs/icone.png" width="128" alt="Icône d'Éclat">
+  <img src="docs/icone.png" width="128" alt="Éclat icon">
 </p>
 
 <h1 align="center">Éclat</h1>
 
 <p align="center">
-  Nettoie, range et protège ton Mac. Gratuit, open source, avec une IA qui tourne sur ta machine.
+  Clean, sort and protect your Mac. Free, open source, with an AI assistant that runs on your machine.
 </p>
 
 <p align="center">
-  <img src="docs/demo-eclat.gif" width="800" alt="Démonstration d'Éclat">
+  <img src="docs/demo-eclat.gif" width="800" alt="Éclat demo">
 </p>
 
-<p align="center"><a href="docs/demo-eclat.mp4">Vidéo de présentation (22 s, MP4)</a> · <a href="README.en.md">English version</a></p>
+<p align="center"><a href="docs/demo-eclat.mp4">Product video (22 s, MP4)</a> · <a href="README.fr.md">Version française</a></p>
 
-*English summary: Éclat is a free, open-source macOS cleaner, disk analyzer and security checker written in SwiftUI, with an assistant powered by Apple's on-device model. The interface is in French. MIT licence.*
+> The app interface is in French for now.
 
-## Pourquoi
+## Why
 
-Les nettoyeurs pour Mac sont souvent payants, sur abonnement, et suppriment parfois plus qu'on ne le voudrait. Éclat fait le même travail de fond sans compte ni abonnement. Il te montre tout ce qu'il a trouvé, puis attend ta décision. L'assistant IA utilise le modèle d'Apple, qui tourne sur ton Mac : aucun fichier, aucun chemin, aucune donnée n'est envoyé en ligne.
+Mac cleaners are often paid, sold by subscription, and sometimes delete more than you would like. Éclat does the same groundwork with no account and no subscription. It shows you everything it found, then waits for your decision. The AI assistant uses Apple's on-device model, which runs on your Mac: no file, no path, no data is sent online.
 
-## Fonctionnalités
+## Features
 
-| Écran | Ce qu'il fait |
+| Screen | What it does |
 |---|---|
-| **Tableau de bord** | Analyse complète en un clic : espace, sécurité, gros fichiers, démarrage. Diagnostic de l'IA classé par gain. |
-| **Assistant IA** | Répond à tes questions sur ton Mac à partir des résultats d'analyse. Un bouton ✨ sur chaque fichier explique ce que c'est et si on peut le supprimer. |
-| **Nettoyage** | Caches des applis et des navigateurs, journaux, Xcode, caches npm, Homebrew, pip, Yarn, Gradle, Cargo, installeurs, sauvegardes iPhone, pièces jointes Mail, corbeille. |
-| **Gros fichiers** | Les fichiers les plus lourds de ton dossier personnel, avec un seuil réglable. |
-| **Explorateur d'espace** | Descente dossier par dossier, triée par taille. |
-| **Doublons** | Fichiers identiques comparés par empreinte SHA-256. Un exemplaire est toujours gardé. |
-| **Projets de dev** | `node_modules`, `.build`, `target`, `Pods`, environnements Python des projets non touchés depuis 30 jours. |
-| **Applications** | Désinstallation avec tous les restes dans la Bibliothèque, et recherche des restes d'applis déjà supprimées. |
-| **Démarrage** | Agents et services lancés automatiquement, avec leur éditeur vérifié par signature. |
-| **Sécurité** | FileVault, pare-feu, Gatekeeper, SIP, verrouillage d'écran, ouverture automatique, compte invité, partages ouverts, mises à jour, XProtect, signature des applis installées. Score sur 100 et lien vers le bon réglage. |
-| **Moniteur** | Processeur, mémoire, disque, batterie et programmes gourmands, en direct. Aussi dans la barre de menus. |
-| **Maintenance** | Cache DNS, mémoire inactive, index Spotlight, menu « Ouvrir avec », aperçus du Finder, relance du Finder et du Dock. |
-| **Journal** | Chaque suppression notée avec sa date, son chemin et sa taille. |
+| **Dashboard** | One-click full scan: space, security, large files, startup items. AI diagnosis ranked by gain. |
+| **AI assistant** | Answers questions about your Mac from the scan results. A ✨ button on every file explains what it is and whether it can go. |
+| **Cleanup** | App and browser caches, logs, Xcode, npm, Homebrew, pip, Yarn, Gradle and Cargo caches, installers, iPhone backups, Mail attachments, Trash. |
+| **Large files** | The heaviest files in your home folder, with an adjustable threshold. |
+| **Space explorer** | Folder-by-folder drill-down, sorted by size. |
+| **Duplicates** | Identical files compared by SHA-256 fingerprint. One copy is always kept. |
+| **Dev projects** | `node_modules`, `.build`, `target`, `Pods` and Python environments of projects untouched for 30 days. |
+| **Applications** | Uninstall with every leftover in the Library, and find leftovers of apps already deleted. |
+| **Startup** | Agents and services launched automatically, with their publisher checked by code signature. |
+| **Security** | FileVault, firewall, Gatekeeper, SIP, screen lock, automatic login, guest account, open sharing services, updates, XProtect, signature of installed apps. Score out of 100 and a link to the right setting. |
+| **Monitor** | Live CPU, memory, disk, battery and the hungriest processes. Also in the menu bar. |
+| **Maintenance** | DNS cache, inactive memory, Spotlight index, "Open With" menu, Finder previews, Finder and Dock restart. |
+| **Log** | Every deletion recorded with its date, path and size. |
 
-## Les règles de sécurité d'Éclat
+## Éclat's safety rules
 
-1. Rien n'est supprimé sans une liste visible et ta confirmation.
-2. Seul ce qui se régénère (caches, journaux, produits de build) est supprimé définitivement. Tout le reste part à la corbeille, donc reste récupérable.
-3. Les catégories à risque (installeurs, sauvegardes iPhone, corbeille, restes orphelins) ne sont jamais cochées d'office.
-4. Un garde-fou unique refuse toute suppression hors de ton dossier personnel, trop près de sa racine, ou hors d'une appli dans `/Applications`.
-5. Pas de `sudo` : les tâches administrateur passent par la fenêtre de mot de passe de macOS.
-6. L'IA conseille, elle ne supprime jamais rien.
+1. Nothing is deleted without a visible list and your confirmation.
+2. Only what regenerates (caches, logs, build products) is deleted for good. Everything else goes to the Trash, so it can be recovered.
+3. Risky categories (installers, iPhone backups, Trash, orphan leftovers) are never ticked by default.
+4. A single guard refuses any deletion outside your home folder, too close to its root, or outside an app in `/Applications`.
+5. No `sudo`: administrator tasks go through the macOS password prompt.
+6. The AI advises, it never deletes anything.
 
-## Configuration requise
+## Requirements
 
-1. macOS 26 ou plus récent, Mac avec puce Apple.
-2. Apple Intelligence activé pour l'assistant IA. Sans lui, tout le reste fonctionne.
-3. Accès complet au disque recommandé (Réglages Système, Confidentialité et sécurité). Sans lui, la corbeille, Safari, Mail et les sauvegardes iPhone restent invisibles. L'appli te l'indique et ouvre le bon réglage.
+1. macOS 26 or later, Mac with Apple silicon.
+2. Apple Intelligence turned on for the AI assistant. Everything else works without it.
+3. Full Disk Access recommended (System Settings, Privacy & Security). Without it, the Trash, Safari, Mail and iPhone backups stay hidden. The app tells you and opens the right setting.
 
-## Installation
+## Install
 
-### Télécharger
+### Download
 
-Prends `Eclat.app.zip` dans la page [Releases](../../releases), décompresse-le et glisse `Eclat.app` dans Applications.
+Get `Eclat.app.zip` from the [Releases](../../releases) page, unzip it and drag `Eclat.app` to Applications.
 
-L'appli n'est pas notariée par Apple, macOS la bloque donc au premier lancement. Pour l'autoriser, fais un clic droit sur l'appli puis « Ouvrir », ou lance cette commande :
+The app is not notarized by Apple, so macOS blocks it on first launch. To allow it, right-click the app and choose "Open", or run:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Eclat.app
 ```
 
-### Compiler depuis les sources
+### Build from source
 
-Il faut Xcode 26 ou ses outils en ligne de commande.
+You need Xcode 26 or its command line tools.
 
 ```bash
 git clone https://github.com/RomainLegeais444/eclat.git
@@ -76,31 +76,31 @@ cd eclat
 open Eclat.app
 ```
 
-Tests :
+Tests:
 
 ```bash
 swift test
 ```
 
-## Organisation du code
+## Code layout
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `Core.swift` | Commandes système, mesure des tailles, journal, garde-fou de suppression |
-| `CleanEngine.swift`, `Scanners.swift` | Nettoyage, gros fichiers, explorateur, doublons, projets de dev |
-| `AppsEngine.swift`, `SecurityEngine.swift`, `SystemStats.swift` | Applications, sécurité et démarrage, moniteur |
-| `AIService.swift` | Assistant IA local (framework FoundationModels) |
-| `ViewModels.swift` et les fichiers `*Views.swift` | Interface SwiftUI |
+| `Core.swift` | System commands, size measurement, log, deletion guard |
+| `CleanEngine.swift`, `Scanners.swift` | Cleanup, large files, explorer, duplicates, dev projects |
+| `AppsEngine.swift`, `SecurityEngine.swift`, `SystemStats.swift` | Applications, security and startup, monitor |
+| `AIService.swift` | On-device AI assistant (FoundationModels framework) |
+| `ViewModels.swift` and the `*Views.swift` files | SwiftUI interface |
 
-Aucune dépendance externe : seulement les frameworks d'Apple.
+No external dependency: Apple frameworks only.
 
-## Contribuer
+## Contributing
 
-Les signalements et les propositions sont les bienvenus dans les Issues. Une règle pour toute contribution : chaque suppression passe par `Remover.remove`, jamais par un appel direct.
+Bug reports and ideas are welcome in Issues. One rule for any contribution: every deletion goes through `Remover.remove`, never through a direct call.
 
-## Avertissement
+## Disclaimer
 
-Éclat est fourni tel quel, sans garantie (voir la licence). Garde une sauvegarde Time Machine à jour, comme avec n'importe quel outil de nettoyage. Éclat est un projet indépendant, sans lien avec MacPaw ni CleanMyMac.
+Éclat is provided as is, without warranty (see the licence). Keep a Time Machine backup up to date, as with any cleaning tool. Éclat is an independent project, not affiliated with MacPaw or CleanMyMac.
 
 ## Licence
 
