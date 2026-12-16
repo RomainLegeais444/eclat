@@ -78,6 +78,9 @@ enum FS {
 
     static func fmt(_ b: Int64) -> String { ByteCountFormatter.string(fromByteCount: b, countStyle: .file) }
 
+    /// Mémoire vive : unités binaires, pour qu'un Mac de 8 Go affiche 8 Go et non 8,59 Go.
+    static func fmtMem(_ b: Int64) -> String { ByteCountFormatter.string(fromByteCount: b, countStyle: .memory) }
+
     static func modDate(_ u: URL) -> Date? {
         (try? u.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
     }

@@ -39,7 +39,7 @@ struct MenuPanel: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Éclat").font(.headline)
             meter("Processeur", stats.cpu, "\(Int(stats.cpu * 100)) %")
-            meter("Mémoire", stats.memRatio, "\(FS.fmt(stats.memUsed)) sur \(FS.fmt(stats.memTotal))")
+            meter("Mémoire", stats.memRatio, "\(FS.fmtMem(stats.memUsed)) sur \(FS.fmtMem(stats.memTotal))")
             meter("Disque", stats.diskUsedRatio, "\(FS.fmt(stats.diskFree)) libres")
             Divider()
             HStack {
