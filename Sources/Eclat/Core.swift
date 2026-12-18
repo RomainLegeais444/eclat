@@ -174,12 +174,26 @@ struct RemoveResult {
     var freed: Int64 = 0
     var count = 0
     var errors: [String] = []
+    /// Éléments que macOS a refusé de supprimer : l'écran Nettoyage les décoche à la prochaine analyse.
+    var failed: [URL] = []
 }
 
 enum Remover {
     /// Garde-fou : on ne touche qu'à ce qui est au moins deux niveaux sous le dossier personnel,
     /// ou à une application dans /Applications.
+    /// Bibliothèques gérées par une appli (Photos, Musique, TV…) : jamais proposées, jamais supprimées,
+    /// même si elles apparaissent comme un gros « fichier » dans le Finder.
+    static let protectedExtensions: Set<String> = [
+        "photoslibrary", "musiclibrary", "tvlibrary", "photoboothlibrary", "aplibrary",
+        "migratedphotolibrary", "imovielibrary", "fcpbundle", "lrlibrary", "theater",
+    ]
+
+    static func isProtectedLibrary(_ url: URL) -> Bool {
+        url.standardizedFileURL.pathComponents.contains { protectedExtensions.contains(($0 as NSString).pathExtension.lowercased()) }
+    }
+
     static func allowed(_ url: URL) -> Bool {
+        if isProtectedLibrary(url) { return false }
         let p = url.standardizedFileURL.path
         let home = FS.home.standardizedFileURL.path
         if p.hasPrefix(home + "/") {
@@ -188,6 +202,24 @@ enum Remover {
         }
         if p.hasPrefix("/Applications/") && p.hasSuffix(".app") { return true }
         return false
+    }
+
+    /// Suppression définitive. Certains outils (dotslash, par exemple) rangent leur cache dans des
+    /// sous-dossiers en lecture seule : on rend alors l'arborescence modifiable par son propriétaire, puis on réessaie.
+    static func erase(_ url: URL) throws {
+        do {
+            try FS.fm.removeItem(at: url)
+        } catch {
+            var dirs = [url]
+            if let e = FS.fm.enumerator(at: url, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey], options: [], errorHandler: { _, _ in true }) {
+                for case let f as URL in e {
+                    let v = try? f.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+                    if v?.isDirectory == true && v?.isSymbolicLink != true { dirs.append(f) }
+                }
+            }
+            for d in dirs { try? FS.fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: d.path) }
+            try FS.fm.removeItem(at: url)
+        }
     }
 
     static func remove(_ items: [(url: URL, size: Int64)], mode: RemoveMode, reason: String) -> RemoveResult {
@@ -202,12 +234,12 @@ enum Remover {
                 do {
                     switch mode {
                     case .trash: try FS.fm.trashItem(at: it.url, resultingItemURL: nil)
-                    case .delete: try FS.fm.removeItem(at: it.url)
+                    case .delete: try erase(it.url)
                     }
                     ok = true
                 } catch { err = error.localizedDescription }
             }
-            if ok { res.freed += it.size; res.count += 1 } else { res.errors.append("\(FS.pretty(it.url)) : \(err)") }
+            if ok { res.freed += it.size; res.count += 1 } else { res.errors.append("\(FS.pretty(it.url)) : \(err)"); res.failed.append(it.url) }
             log.append(JournalEntry(date: Date(), reason: reason, path: it.url.path, size: it.size, mode: mode.rawValue, ok: ok))
         }
         Journal.shared.add(log)

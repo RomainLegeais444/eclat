@@ -143,7 +143,7 @@ struct DashboardView: View {
                             }
                         }
                         VStack(spacing: 14) {
-                            tile("À nettoyer", clean.scanned ? FS.fmt(clean.total) : "à analyser", "wand.and.stars", Theme.accent, .clean)
+                            tile("À nettoyer", clean.scanned ? FS.fmt(clean.selectedTotal) : "à analyser", "wand.and.stars", Theme.accent, .clean)
                             tile("Sécurité", sec.scanned ? "\(sec.score) sur 100" : "à analyser", "lock.shield",
                                  !sec.scanned ? .secondary : sec.score >= 85 ? Theme.accent : sec.score >= 60 ? Theme.warn : Theme.bad, .security)
                         }
@@ -235,8 +235,14 @@ struct CleanView: View {
                             FullDiskBanner()
                             if let r = vm.lastResult {
                                 Card(padding: 12) {
-                                    Label("Dernier nettoyage : \(FS.fmt(r.freed)) libérés, \(r.count) élément(s)" + (r.errors.isEmpty ? "." : ", \(r.errors.count) refusé(s) par macOS."), systemImage: "checkmark.circle.fill")
-                                        .foregroundStyle(Theme.accent)
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Label("Nettoyage terminé : \(FS.fmt(r.freed)) libérés, \(r.count) élément(s) supprimé(s).", systemImage: "checkmark.circle.fill")
+                                            .font(.headline).foregroundStyle(Theme.accent)
+                                        if !r.errors.isEmpty {
+                                            Text("\(r.errors.count) élément(s) refusé(s) par macOS, décoché(s) ci-dessous : \(r.errors.prefix(2).joined(separator: " ; "))")
+                                                .font(.callout).foregroundStyle(Theme.warn).fixedSize(horizontal: false, vertical: true)
+                                        }
+                                    }
                                 }
                             }
                             ForEach($vm.cats) { $cat in category($cat) }
@@ -245,7 +251,7 @@ struct CleanView: View {
                     ActionBar {
                         VStack(alignment: .leading, spacing: 1) {
                             Text("Sélection : \(FS.fmt(vm.selectedTotal))").font(.headline).monospacedDigit()
-                            Text("sur \(FS.fmt(vm.total)) trouvés").font(.caption).foregroundStyle(.secondary)
+                            Text(vm.keptTotal > 0 ? "\(FS.fmt(vm.keptTotal)) laissés de côté exprès, à cocher si tu veux" : "rien d'autre à nettoyer").font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Button { confirm = true } label: { Label("Nettoyer", systemImage: "wand.and.stars").padding(.horizontal, 10) }

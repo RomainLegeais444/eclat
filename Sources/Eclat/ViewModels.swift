@@ -8,9 +8,13 @@ final class CleanVM: ObservableObject {
     @Published var scanned = false
     @Published var status = ""
     @Published var lastResult: RemoveResult?
+    /// Ce que macOS a refusé de supprimer au dernier nettoyage : décoché et signalé à l'analyse suivante.
+    private var refused = Set<String>()
 
     var total: Int64 { cats.reduce(0) { $0 + $1.total } }
     var selectedTotal: Int64 { cats.reduce(0) { $0 + $1.selectedTotal } }
+    /// Trouvé mais pas proposé : caches lourds à retélécharger, applis ouvertes, catégories à vérifier, refus.
+    var keptTotal: Int64 { total - selectedTotal }
     var definitiveTotal: Int64 { cats.filter { $0.mode == .delete }.reduce(0) { $0 + $1.selectedTotal } }
 
     func scan() async {
@@ -20,7 +24,14 @@ final class CleanVM: ObservableObject {
         let r = await Task.detached(priority: .userInitiated) {
             CleanEngine.scan(running: running) { s in Task { @MainActor in self.status = s } }
         }.value
-        cats = r
+        var marked = r
+        for c in marked.indices {
+            for i in marked[c].items.indices where refused.contains(marked[c].items[i].url.path) {
+                marked[c].items[i].selected = false
+                marked[c].items[i].note = "suppression refusée par macOS"
+            }
+        }
+        cats = marked
         scanning = false
         scanned = true
         status = ""
@@ -34,12 +45,13 @@ final class CleanVM: ObservableObject {
             var all = RemoveResult()
             for j in jobs {
                 let r = Remover.remove(j.2, mode: j.1, reason: j.0)
-                all.freed += r.freed; all.count += r.count; all.errors += r.errors
+                all.freed += r.freed; all.count += r.count; all.errors += r.errors; all.failed += r.failed
             }
             return all
         }.value
         scanning = false
         lastResult = res
+        refused = Set(res.failed.map { $0.path })
         await scan()
     }
 }
@@ -230,8 +242,26 @@ final class SecurityVM: ObservableObject {
         checks = await Task.detached { SecurityEngine.checks() }.value
         scanning = false; scanned = true
         let upd = await Task.detached { SecurityEngine.pendingUpdates() }.value
+        updatesCheckedAt = Date()
         checks.removeAll { $0.id == "updates" }
         checks.append(upd)
+    }
+
+    private var updatesCheckedAt: Date?
+
+    /// Relit les réglages de sécurité sans relancer la recherche de mises à jour (lente), sauf si elle date de plus de 30 minutes.
+    /// Appelée quand Éclat revient au premier plan, par exemple au retour de Réglages Système.
+    func refreshChecks() async {
+        guard scanned, !scanning else { return }
+        let fresh = await Task.detached { SecurityEngine.checks() }.value
+        let previousUpdates = checks.first { $0.id == "updates" }
+        checks = fresh + (previousUpdates.map { [$0] } ?? [])
+        if (updatesCheckedAt ?? .distantPast) < Date().addingTimeInterval(-1800) {
+            let upd = await Task.detached { SecurityEngine.pendingUpdates() }.value
+            updatesCheckedAt = Date()
+            checks.removeAll { $0.id == "updates" }
+            checks.append(upd)
+        }
     }
 
     func scanStartup() async {
@@ -307,6 +337,16 @@ final class Store: ObservableObject {
            let s = Section.allCases.first(where: { String(describing: $0) == a[i + 1] }) { section = s }
         // Analyse complète dès l'ouverture (lecture seule) : Eclat --scan
         if a.contains("--scan") { Task { await self.fullScan() } }
+        // Retour dans Éclat (depuis Réglages Système, le Finder…) : les réglages et l'espace disque ont pu changer.
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.appBecameActive() }
+        }
+    }
+
+    func appBecameActive() {
+        fullDisk = FS.hasFullDiskAccess
+        stats.refresh()
+        Task { await sec.refreshChecks() }
     }
 
     func fullScan() async {

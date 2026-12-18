@@ -77,6 +77,22 @@ final class EclatTests: XCTestCase {
         XCTAssertFalse(FS.fmtMem(huitGo).contains("8,59"))
     }
 
+    func testBibliothequesProtegees() {
+        XCTAssertFalse(Remover.allowed(FS.h("Pictures/Photos Library.photoslibrary")), "bibliothèque Photos")
+        XCTAssertFalse(Remover.allowed(FS.h("Music/Music/Music Library.musiclibrary")), "bibliothèque Musique")
+        XCTAssertFalse(Remover.allowed(FS.h("Pictures/Photos Library.photoslibrary/originals/a.heic")), "contenu d'une bibliothèque")
+        XCTAssertTrue(Remover.allowed(FS.h("Pictures/vacances.mov")), "un fichier ordinaire reste supprimable")
+    }
+
+    func testGrosFichiersIgnoreLesBibliotheques() throws {
+        let lib = tmp.appendingPathComponent("Photos Library.photoslibrary/originals")
+        try FileManager.default.createDirectory(at: lib, withIntermediateDirectories: true)
+        try Data(count: 3_000_000).write(to: lib.appendingPathComponent("photo.heic"))
+        try Data(count: 3_000_000).write(to: tmp.appendingPathComponent("video.mov"))
+        let found = BigFileScanner.scan(root: tmp, minSize: 1_000_000, includeLibrary: true, cancel: CancelFlag()) { _ in }
+        XCTAssertEqual(found.map { $0.url.lastPathComponent }, ["video.mov"])
+    }
+
     func testScoreDeSecurite() {
         let ok = SecCheck(id: "a", title: "", status: .ok, detail: "", advice: "", weight: 10)
         let bad = SecCheck(id: "b", title: "", status: .bad, detail: "", advice: "", weight: 10)

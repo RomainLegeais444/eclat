@@ -32,6 +32,7 @@ enum BigFileScanner {
             guard let v = try? u.resourceValues(forKeys: Set(keys)), v.isSymbolicLink != true else { continue }
             if v.isDirectory == true {
                 if u.path == trash || (!includeLibrary && u.path == lib) { e.skipDescendants(); continue }
+                if Remover.isProtectedLibrary(u) { e.skipDescendants(); continue }
                 if v.isPackage == true {
                     let s = FS.size(u)
                     if s >= minSize { out.append(BigFile(url: u, size: s, modified: v.contentModificationDate)) }
